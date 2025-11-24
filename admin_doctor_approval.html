@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Approval - CardioNova (D.20)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons -->
+    <script type="module">
+        import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide-esm@latest';
+        window.createIcons = createIcons;
+        window.icons = icons;
+    </script>
+    <style>
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar (Admin Panel) -->
+        <div class="w-64 bg-gray-800 text-white fixed h-full p-6 shadow-2xl custom-scroll overflow-y-auto">
+            <h1 class="text-3xl font-extrabold mb-8 text-yellow-400 border-b border-gray-700 pb-4">Admin Panel</h1>
+            <nav>
+                <a href="admin_dashboard.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-yellow-600"><i data-lucide="LayoutDashboard" class="w-5 h-5 mr-3"></i> Dashboard</a>
+                <a href="admin_doctor_approval.html" class="flex items-center p-3 my-1 rounded-lg bg-yellow-700 font-semibold transition duration-200"><i data-lucide="CheckCircle" class="w-5 h-5 mr-3"></i> Doctor Approval</a>
+                <a href="admin_manage_patients.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-yellow-600"><i data-lucide="UserX" class="w-5 h-5 mr-3"></i> Manage Patients</a>
+                <a href="admin_manage_doctors.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-yellow-600"><i data-lucide="Users" class="w-5 h-5 mr-3"></i> Manage Doctors</a>
+                <a href="admin_appointment_management.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-yellow-600"><i data-lucide="Calendar" class="w-5 h-5 mr-3"></i> Appt. Management</a>
+                <a href="admin_system_settings.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-yellow-600"><i data-lucide="Settings" class="w-5 h-5 mr-3"></i> System Settings</a>
+            </nav>
+            <div class="mt-12 pt-6 border-t border-gray-700">
+                <a href="landing_page.html" onclick="alert('Logging out...')" class="flex items-center p-3 my-1 rounded-lg bg-red-600 hover:bg-red-700 transition duration-200"><i data-lucide="LogOut" class="w-5 h-5 mr-3"></i> Logout</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64 transition-all duration-300">
+            <!-- Header -->
+            <header class="bg-white shadow-md p-6 sticky top-0 z-10">
+                <h1 class="text-3xl font-bold text-gray-800">Doctor Approval Queue</h1>
+                <p class="text-sm text-gray-500">Verify credentials and activate new doctor accounts (D.20).</p>
+            </header>
+
+            <main class="p-6 md:p-10 bg-gray-50">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-2xl font-bold mb-6 text-yellow-600 flex items-center">
+                        <i data-lucide="Clock" class="w-6 h-6 mr-2"></i> Pending Applications (<span id="pending-count">0</span>)
+                    </h3>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID / Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Doctor Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Specialization</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">License/Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="approval-table-body" class="bg-white divide-y divide-gray-200">
+                                <!-- Dynamic content injected here -->
+                            </tbody>
+                        </table>
+                        <div id="no-pending-message" class="text-center py-8 text-gray-500 text-lg hidden">
+                            <i data-lucide="CheckCheck" class="w-8 h-8 mx-auto mb-2"></i>
+                            <p>No pending doctor applications! System is clear.</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Mock data for initial presentation if local storage is empty
+        const MOCK_PENDING_DOCTORS = [
+            { id: 501, name: 'Dr. Sarah Jones', specialization: 'Pediatric Cardiology', license: 'PC12345', certStatus: 'Uploaded', email: 's.jones@example.com', date: '11/23/2025', status: 'Pending' },
+            { id: 502, name: 'Dr. Michael Liu', specialization: 'Cardiovascular Surgery', license: 'CS98765', certStatus: 'Uploaded', email: 'm.liu@example.com', date: '11/24/2025', status: 'Pending' },
+        ];
+
+        let pendingApplications = [];
+
+        function loadPendingApplications() {
+            const stored = localStorage.getItem('pendingDoctorApplications');
+            pendingApplications = stored ? JSON.parse(stored) : MOCK_PENDING_DOCTORS;
+            
+            // Initialize with mock data if necessary
+            if (!stored || pendingApplications.length === 0) {
+                 localStorage.setItem('pendingDoctorApplications', JSON.stringify(MOCK_PENDING_DOCTORS));
+                 pendingApplications = MOCK_PENDING_DOCTORS;
+            }
+
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('approval-table-body');
+            const countElement = document.getElementById('pending-count');
+            const noMessage = document.getElementById('no-pending-message');
+            
+            // Filter out any applications that might have been processed
+            const activePending = pendingApplications.filter(app => app.status === 'Pending');
+
+            tbody.innerHTML = '';
+            countElement.textContent = activePending.length;
+
+            if (activePending.length === 0) {
+                noMessage.classList.remove('hidden');
+            } else {
+                noMessage.classList.add('hidden');
+                
+                activePending.forEach(doc => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap"><p class="font-medium">D-${doc.id}</p><p class="text-xs text-gray-500">${doc.date}</p></td>
+                        <td class="px-6 py-4 whitespace-nowrap text-gray-900">${doc.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-gray-700">${doc.specialization}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="text-sm font-semibold">${doc.license || 'N/A'}</span><br>
+                            <span class="text-xs text-blue-600">${doc.email}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                            <button onclick="handleApproval('${doc.id}', 'Approved')" class="text-green-600 hover:text-green-900">Approve</button>
+                            <button onclick="handleApproval('${doc.id}', 'Rejected')" class="text-red-600 hover:text-red-900">Reject</button>
+                            <button onclick="alert('Viewing documents for ${doc.name}')" class="text-blue-600 hover:text-blue-900">View Docs</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+            if (window.createIcons && window.icons) {
+                window.createIcons({ icons: window.icons });
+            }
+        }
+
+        function handleApproval(id, status) {
+            const index = pendingApplications.findIndex(app => app.id === id);
+            if (index > -1) {
+                const doctor = pendingApplications[index];
+                
+                // CRITICAL UPDATE 1: Update the individual doctor's profile status for future logins
+                let currentLoginProfile = JSON.parse(localStorage.getItem('doctorProfile') || 'null');
+                if (currentLoginProfile && currentLoginProfile.id === doctor.id) {
+                    currentLoginProfile.status = status;
+                    localStorage.setItem('doctorProfile', JSON.stringify(currentLoginProfile));
+                }
+
+                // CRITICAL UPDATE 2: Update the status in the global doctor roster
+                let allDoctorRecords = JSON.parse(localStorage.getItem('allDoctorRecords') || '[]');
+                const rosterIndex = allDoctorRecords.findIndex(d => d.id === doctor.id);
+                if (rosterIndex !== -1) {
+                    allDoctorRecords[rosterIndex].status = status;
+                    localStorage.setItem('allDoctorRecords', JSON.stringify(allDoctorRecords));
+                }
+
+                // 3. Remove from the pending applications list
+                pendingApplications.splice(index, 1);
+                localStorage.setItem('pendingDoctorApplications', JSON.stringify(pendingApplications));
+
+                alert(`${doctor.name} was ${status.toUpperCase()}! They can now attempt to log in.`);
+                renderTable();
+            }
+        }
+
+        window.onload = () => {
+            loadPendingApplications();
+            if (window.createIcons && window.icons) {
+                window.createIcons({ icons: window.icons });
+            }
+        };
+    </script>
+</body>
+</html>

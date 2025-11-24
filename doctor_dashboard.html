@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - CardioNova (C.14)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons and expose globally -->
+    <script type="module">
+        import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide-esm@latest';
+        window.createIcons = createIcons;
+        window.icons = icons;
+    </script>
+    <style>
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-gray-800 text-white fixed h-full p-6 shadow-2xl custom-scroll overflow-y-auto">
+            <h1 class="text-3xl font-extrabold mb-8 text-green-400 border-b border-gray-700 pb-4">Doctor Portal</h1>
+            <nav>
+                <a href="doctor_dashboard.html" class="flex items-center p-3 my-1 rounded-lg bg-green-700 font-semibold transition duration-200"><i data-lucide="LayoutDashboard" class="w-5 h-5 mr-3"></i> Dashboard</a>
+                <a href="doctor_appointment_requests.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-green-600"><i data-lucide="CalendarPlus" class="w-5 h-5 mr-3"></i> Appt. Requests</a>
+                <a href="doctor_patients_list.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-green-600"><i data-lucide="Users" class="w-5 h-5 mr-3"></i> My Patients</a>
+                <a href="doctor_profile.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-green-600"><i data-lucide="UserCog" class="w-5 h-5 mr-3"></i> Profile & Settings</a>
+            </nav>
+            <div class="mt-12 pt-6 border-t border-gray-700">
+                <a href="landing_page.html" onclick="alert('Logging out...')" class="flex items-center p-3 my-1 rounded-lg bg-red-600 hover:bg-red-700 transition duration-200"><i data-lucide="LogOut" class="w-5 h-5 mr-3"></i> Logout</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64 transition-all duration-300">
+            <!-- Header -->
+            <header class="bg-white shadow-md p-6 sticky top-0 z-10">
+                <h1 class="text-3xl font-bold text-gray-800">Doctor Dashboard</h1>
+                <p class="text-sm text-gray-500">Summary of appointments, patient requests, and health insights (C.14).</p>
+            </header>
+
+            <main class="p-6 md:p-10 bg-gray-50">
+                <!-- Welcome Card -->
+                <div class="bg-green-600 p-8 rounded-xl shadow-lg text-white mb-8">
+                    <h2 class="text-3xl font-bold mb-1" id="welcome-name">Welcome back!</h2>
+                    <p class="text-green-200">Ready to review your patient caseload for the day.</p>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="grid lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-green-500">
+                        <div class="flex justify-between items-center">
+                            <div><p class="text-sm font-medium text-gray-500">Total Appointments</p><p class="text-3xl font-bold text-gray-800">14</p></div>
+                            <i data-lucide="CalendarCheck" class="w-8 h-8 text-green-500 bg-green-100 p-2 rounded-full"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-yellow-500">
+                        <div class="flex justify-between items-center">
+                            <div><p class="text-sm font-medium text-gray-500">New Patient Requests</p><p class="text-3xl font-bold text-gray-800">3</p></div>
+                            <i data-lucide="UserPlus" class="w-8 h-8 text-yellow-500 bg-yellow-100 p-2 rounded-full"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-red-500">
+                        <div class="flex justify-between items-center">
+                            <div><p class="text-sm font-medium text-gray-500">Patient Alerts</p><p class="text-3xl font-bold text-gray-800">1 Critical</p></div>
+                            <i data-lucide="AlertTriangle" class="w-8 h-8 text-red-500 bg-red-100 p-2 rounded-full"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-blue-500">
+                        <div class="flex justify-between items-center">
+                            <div><p class="text-sm font-medium text-gray-500">Upcoming Today</p><p class="text-3xl font-bold text-gray-800">4 Slots</p></div>
+                            <i data-lucide="Clock" class="w-8 h-8 text-blue-500 bg-blue-100 p-2 rounded-full"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-6">
+                    <!-- Patient Alerts / Health Insights (C.14) -->
+                    <div class="lg:col-span-2 p-6 bg-white rounded-xl shadow-lg">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-700 flex items-center"><i data-lucide="MonitorHeart" class="w-5 h-5 mr-2 text-red-500"></i> Critical Patient Alerts</h3>
+                        <ul class="divide-y divide-gray-100">
+                            <li class="py-3 flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium text-red-600">Jane Doe (P-1001)</p>
+                                    <span class="text-sm text-gray-500">SpO₂ Dropped below 90% (Yesterday 11:45 PM)</span>
+                                </div>
+                                <!-- Link to Patient History (C.17) -->
+                                <a href="doctor_patient_history.html" class="text-red-500 hover:text-red-700 font-medium">Review</a>
+                            </li>
+                            <li class="py-3 flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium text-orange-600">Mark Smith (P-1005)</p>
+                                    <span class="text-sm text-gray-500">Elevated BP Readings (Last 3 days average)</span>
+                                </div>
+                                <a href="doctor_patient_history.html" class="text-orange-500 hover:text-orange-700 font-medium">Review</a>
+                            </li>
+                            <li class="py-3 text-center text-gray-500 text-sm">No new critical alerts.</li>
+                        </ul>
+                    </div>
+
+                    <!-- New Appointment Requests (C.14 & C.15 link) -->
+                    <div class="p-6 bg-white rounded-xl shadow-lg border-l-4 border-yellow-500">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-700 flex items-center justify-between">
+                            <span><i data-lucide="CalendarPlus" class="w-5 h-5 mr-2 text-yellow-600"></i> New Requests</span>
+                            <a href="doctor_appointment_requests.html" class="text-sm text-yellow-600 hover:text-yellow-800 font-medium">View All (3) &rarr;</a>
+                        </h3>
+                        <ul class="space-y-3">
+                            <li class="text-sm text-gray-700"><strong>Patient P-1008:</strong> Routine checkup.</li>
+                            <li class="text-sm text-gray-700"><strong>Patient P-1011:</strong> Chest pain follow-up.</li>
+                        </ul>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        // Set welcome message dynamically
+        const doctorName = localStorage.getItem('doctorName') || 'Dr. Specialist';
+        document.addEventListener('DOMContentLoaded', () => {
+            const welcomeElement = document.getElementById('welcome-name');
+            if (welcomeElement) {
+                // Ensure 'Dr.' prefix is always included
+                welcomeElement.innerText = 'Welcome back, ' + (doctorName.startsWith('Dr.') ? doctorName : 'Dr. ' + doctorName) + '!';
+            }
+        });
+
+        // Ensure icons are rendered on load
+        window.onload = () => {
+            if (window.createIcons && window.icons) {
+                window.createIcons({ icons: window.icons });
+            }
+        };
+    </script>
+</body>
+</html>

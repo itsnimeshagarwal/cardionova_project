@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Request - CardioNova (B.10)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons -->
+    <script type="module">
+        import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide-esm@latest';
+        window.createIcons = createIcons;
+        window.icons = icons;
+    </script>
+    <style>
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-gray-800 text-white fixed h-full p-6 shadow-2xl custom-scroll overflow-y-auto">
+            <h1 class="text-3xl font-extrabold mb-8 text-blue-400 border-b border-gray-700 pb-4">Patient Panel</h1>
+            <nav>
+                <a href="patient_dashboard.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="LayoutDashboard" class="w-5 h-5 mr-3"></i> Dashboard</a>
+                <a href="checkup_ecg.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="HeartPulse" class="w-5 h-5 mr-3"></i> Health Checkups</a>
+                <a href="doctor_list.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="Stethoscope" class="w-5 h-5 mr-3"></i> Find Doctors</a>
+                <a href="my_appointments.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="CalendarCheck" class="w-5 h-5 mr-3"></i> My Appointments</a>
+                <a href="my_reports.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="FileText" class="w-5 h-5 mr-3"></i> My Reports</a>
+                <a href="patient_profile.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="User" class="w-5 h-5 mr-3"></i> Profile</a>
+            </nav>
+            <div class="mt-12 pt-6 border-t border-gray-700">
+                <a href="landing_page.html" onclick="alert('Logging out...')" class="flex items-center p-3 my-1 rounded-lg bg-red-600 hover:bg-red-700 transition duration-200"><i data-lucide="LogOut" class="w-5 h-5 mr-3"></i> Logout</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64 transition-all duration-300">
+            <!-- Header -->
+            <header class="bg-white shadow-md p-6 sticky top-0 z-10">
+                <h1 class="text-3xl font-bold text-gray-800">Appointment Request</h1>
+                <p class="text-sm text-gray-500">Securely book a consultation with a heart specialist.</p>
+            </header>
+
+            <main class="p-6 md:p-10 bg-gray-50">
+                <div class="p-8 bg-white rounded-xl shadow-lg max-w-3xl mx-auto">
+                    <h3 class="text-2xl font-bold mb-6 text-blue-600 flex items-center"><i data-lucide="CalendarPlus" class="w-6 h-6 mr-2"></i> New Booking Details</h3>
+                    <form onsubmit="handleAppointmentSubmit(event)">
+                        <div class="space-y-5">
+                            <!-- Choose Doctor -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Choose Doctor</label>
+                                <select id="doctor-select" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required>
+                                    <option value="">Loading approved doctors...</option>
+                                </select>
+                            </div>
+                            <!-- Date & Time -->
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Select Date</label>
+                                    <input type="date" id="appt-date" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Select Time</label>
+                                    <input type="time" id="appt-time" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required>
+                                </div>
+                            </div>
+                            <!-- Appointment Type -->
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Type of Appointment</label>
+                                    <select id="appt-type" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required>
+                                        <option value="Video Call">Video Call</option>
+                                        <option value="In-person Visit">In-person Visit</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Video Call Link/Location (if 'Video Call')</label>
+                                    <input type="text" id="appt-location" value="https://cardionova.video/meeting-id" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required>
+                                </div>
+                            </div>
+                            <!-- Reason for Visit -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Reason for Visit</label>
+                                <textarea rows="4" id="appt-reason" placeholder="Briefly describe your symptoms or reason for the consultation." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required></textarea>
+                            </div>
+                            <!-- Attach Report -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Attach Latest Report (Optional)</label>
+                                <input type="file" class="w-full p-3 border border-gray-300 rounded-lg">
+                                <p class="text-xs text-gray-500 mt-1">Include your latest ECG or AI analysis result.</p>
+                            </div>
+                        </div>
+                        <button type="submit" class="mt-8 w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition shadow-md flex items-center justify-center space-x-2">
+                            <i data-lucide="Send" class="w-5 h-5"></i> Submit Request
+                        </button>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        function loadDoctorDropdown() {
+            const select = document.getElementById('doctor-select');
+            select.innerHTML = '';
+            
+            // Load and compile list of ALL approved doctors
+            const allDoctorRecords = JSON.parse(localStorage.getItem('allDoctorRecords') || '[]');
+            const approvedDoctors = allDoctorRecords.filter(doc => doc.status === 'Approved' || doc.status === 'Active');
+
+            if (approvedDoctors.length === 0) {
+                 select.innerHTML = '<option value="">No Approved Doctors Available</option>';
+            } else {
+                select.innerHTML = '<option value="">Select Specialist...</option>';
+                approvedDoctors.forEach(doc => {
+                    const option = document.createElement('option');
+                    // Ensure name includes prefix for display
+                    const doctorName = doc.name.startsWith('Dr.') ? doc.name : 'Dr. ' + doc.name;
+                    option.value = doctorName;
+                    option.textContent = `${doctorName} (${doc.specialization})`;
+                    select.appendChild(option);
+                });
+            }
+
+            // Check if a doctor was pre-selected from the URL query (from B.9)
+            const urlParams = new URLSearchParams(window.location.search);
+            const preselectedDoctor = urlParams.get('doctor');
+            if (preselectedDoctor) {
+                select.value = preselectedDoctor;
+            }
+        }
+
+        function handleAppointmentSubmit(event) {
+            event.preventDefault();
+            const doctor = document.getElementById('doctor-select').value;
+            const date = document.getElementById('appt-date').value;
+            const time = document.getElementById('appt-time').value;
+            const reason = document.getElementById('appt-reason').value;
+            const type = document.getElementById('appt-type').value;
+            const location = document.getElementById('appt-location').value;
+
+            if (!doctor || doctor === 'Select Specialist...') {
+                alert("Please select an approved doctor.");
+                return;
+            }
+            if (type === 'Video Call' && !location.startsWith('http')) {
+                alert("Please provide a valid video call link (starting with http).");
+                return;
+            }
+
+            const patientProfile = JSON.parse(localStorage.getItem('patientProfile') || 'null');
+            const patientName = patientProfile ? patientProfile.name : 'Unknown Patient';
+            const patientEmail = patientProfile ? patientProfile.email : 'unknown@patient.com';
+
+            const newAppointment = {
+                id: `A-${Date.now()}`,
+                patient: patientName,
+                doctor: doctor,
+                date: date,
+                time: time,
+                reason: reason,
+                type: type,
+                location: type === 'Video Call' ? location : 'Physical Address',
+                status: 'Pending',
+                patientEmail: patientEmail
+            };
+
+            // Retrieve global appointment list
+            let appointments = JSON.parse(localStorage.getItem('allAppointments') || '[]');
+            appointments.push(newAppointment);
+            localStorage.setItem('allAppointments', JSON.stringify(appointments));
+
+            alert(`Appointment request submitted successfully for ${doctor} on ${date} at ${time}. Status: PENDING. Doctor will review shortly.`);
+            window.location.href='my_appointments.html';
+        }
+
+        window.onload = () => {
+            loadDoctorDropdown();
+            if (window.createIcons && window.icons) {
+                window.createIcons({ icons: window.icons });
+            }
+        };
+    </script>
+</body>
+</html>

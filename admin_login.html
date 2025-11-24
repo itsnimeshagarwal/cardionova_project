@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - CardioNova</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons and expose globally -->
+    <script type="module">
+        import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide-esm@latest';
+        window.createIcons = createIcons;
+        window.icons = icons;
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-white p-8 md:p-10 rounded-xl shadow-2xl border-t-4 border-gray-700">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold text-gray-800 mb-1">CardioNova</h1>
+            <h2 class="text-xl font-semibold text-gray-600 flex items-center justify-center">
+                <i data-lucide="Shield" class="w-6 h-6 mr-2"></i> System Administrator (A.4)
+            </h2>
+            <p class="text-xs text-red-500 mt-2">Simulated exclusive access.</p>
+        </div>
+        
+        <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+            <div class="space-y-6">
+                <div>
+                    <label for="a_username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                    <input type="text" id="a_username" placeholder="admin_cardionova" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-gray-500 focus:border-gray-500 transition" required>
+                </div>
+                <div>
+                    <label for="a_password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="a_password" placeholder="••••••••" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-gray-500 focus:border-gray-500 transition" required>
+                </div>
+                <button type="submit" class="w-full py-3 bg-gray-600 text-white font-semibold rounded-lg hover:bg-gray-700 transition shadow-md">
+                    <i data-lucide="Lock" class="w-5 h-5 inline-block mr-2"></i> Admin Access
+                </button>
+            </div>
+        </form>
+        <div class="mt-6 text-center text-sm text-gray-600">
+            <p><a href="landing_page.html" class="text-gray-500 hover:text-gray-700 transition">← Back to Home</a></p>
+        </div>
+    </div>
+
+    <script>
+        const CORRECT_USERNAME = 'admin_cardionova';
+        const CORRECT_PASSWORD = 'secure2025'; // Simulated secure password
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('a_username').value;
+            const password = document.getElementById('a_password').value;
+
+            if (username === CORRECT_USERNAME && password === CORRECT_PASSWORD) {
+                alert('Admin Login Successful! Welcome, Master!');
+                window.location.href = 'admin_dashboard.html';
+            } else {
+                alert('Login Failed: Incorrect username or password.');
+            }
+        }
+
+        // Ensure icons are rendered on load
+        window.onload = () => {
+            if (window.createIcons && window.icons) {
+                window.createIcons({ icons: window.icons });
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Registration - CardioNova</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons and expose globally -->
+    <script type="module">
+        import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide-esm@latest';
+        window.createIcons = createIcons;
+        window.icons = icons;
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-3xl bg-white p-8 md:p-10 rounded-xl shadow-2xl border-t-4 border-blue-600">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold text-gray-800 mb-1">CardioNova</h1>
+            <h2 class="text-xl font-semibold text-blue-600 flex items-center justify-center">
+                <i data-lucide="HeartPulse" class="w-6 h-6 mr-2"></i> Patient Registration
+            </h2>
+        </div>
+        
+        <form id="patient-signup-form" onsubmit="handlePatientSignup(event)">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Name -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" id="p_name" placeholder="Jane Doe" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition" required>
+                </div>
+                <!-- Age, Gender -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                    <input type="number" id="p_age" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                    <select id="p_gender" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition" required>
+                        <option value="">Select</option>
+                        <option>Male</option><option>Female</option><option>Other</option>
+                    </select>
+                </div>
+                <!-- Email, Phone (Target for uniqueness and length check) -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="p_email" placeholder="email@example.com" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                    <input type="tel" id="p_phone" placeholder="(123) 456-7890" pattern="[0-9]{10}" maxlength="10" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition" required>
+                    <p class="text-xs text-gray-500 mt-1">10-digit mobile number required.</p>
+                </div>
+                <!-- Health ID -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Health ID (Optional)</label>
+                    <input type="text" id="p_health_id" placeholder="Unique identifier" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition">
+                </div>
+                <!-- Address -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                    <textarea rows="2" id="p_address" placeholder="Street, City, Postal Code" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition" required></textarea>
+                </div>
+                <!-- Emergency Contact -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Emergency Contact Phone</label>
+                    <input type="tel" id="p_emergency" placeholder="(555) 987-6543" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition" required>
+                </div>
+                <!-- Password -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="p_password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition" required>
+                </div>
+            </div>
+            <button type="submit" class="mt-8 w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition shadow-md">
+                <i data-lucide="UserPlus" class="w-5 h-5 inline-block mr-2"></i> Register Account
+            </button>
+        </form>
+        <div class="mt-6 text-center text-sm text-gray-600">
+            <p>Already have an account? <a href="patient_login.html" class="text-blue-600 hover:text-blue-800 font-medium transition">Login Here</a></p>
+        </div>
+    </div>
+
+    <script>
+        function handlePatientSignup(event) {
+            event.preventDefault();
+            const email = document.getElementById('p_email').value.toLowerCase();
+            const phone = document.getElementById('p_phone').value;
+            const name = document.getElementById('p_name').value;
+            
+            // --- Uniqueness Check: Check against all registered records (patients + doctors) ---
+            const allPatientRecords = JSON.parse(localStorage.getItem('allPatientRecords') || '[]');
+            const allDoctorRecords = JSON.parse(localStorage.getItem('allDoctorRecords') || '[]');
+            
+            const isEmailUsed = [...allPatientRecords, ...allDoctorRecords].some(user => user.email === email);
+            const isPhoneUsed = [...allPatientRecords, ...allDoctorRecords].some(user => user.phone === phone);
+
+            if (isEmailUsed || isPhoneUsed) {
+                alert('Signup Failed: This email or mobile number is already registered in the system. Please log in.');
+                return;
+            }
+
+            // --- STATE PERSISTENCE (Simulated Registration) ---
+            const profileData = {
+                id: `P-${Date.now()}`,
+                name, 
+                age: document.getElementById('p_age').value, 
+                gender: document.getElementById('p_gender').value, 
+                phone, 
+                email, 
+                password: document.getElementById('p_password').value, // Simulated unique password
+                address: document.getElementById('p_address').value,
+                healthId: document.getElementById('p_health_id').value || 'N/A',
+                emergencyContact: document.getElementById('p_emergency').value,
+                status: 'Approved' // Patients are auto-approved
+            };
+            
+            // 1. Save individual patient profile data (for their login/profile updates)
+            localStorage.setItem('patientProfile', JSON.stringify(profileData));
+
+            // 2. Add to the global Patient Roster (D.21)
+            allPatientRecords.push(profileData);
+            localStorage.setItem('allPatientRecords', JSON.stringify(allPatientRecords));
+            
+            // Set session state
+            localStorage.setItem('userName', name);
+            localStorage.setItem('userRole', 'patient');
+            // --- END STATE PERSISTENCE ---
+            
+            alert('Registration successful for ' + name + '! Redirecting to your dashboard.');
+            window.location.href = 'patient_dashboard.html';
+        }
+
+        // Ensure icons are rendered on load
+        window.onload = () => {
+            if (window.createIcons && window.icons) {
+                window.createIcons({ icons: window.icons });
+            }
+        };
+    </script>
+</body>
+</html>

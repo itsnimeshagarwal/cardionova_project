@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor List - CardioNova (B.9)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons -->
+    <script type="module">
+        import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide-esm@latest';
+        window.createIcons = createIcons;
+        window.icons = icons;
+    </script>
+    <style>
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-gray-800 text-white fixed h-full p-6 shadow-2xl custom-scroll overflow-y-auto">
+            <h1 class="text-3xl font-extrabold mb-8 text-blue-400 border-b border-gray-700 pb-4">Patient Panel</h1>
+            <nav>
+                <a href="patient_dashboard.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="LayoutDashboard" class="w-5 h-5 mr-3"></i> Dashboard</a>
+                <a href="checkup_ecg.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="HeartPulse" class="w-5 h-5 mr-3"></i> Health Checkups</a>
+                <a href="doctor_list.html" class="flex items-center p-3 my-1 rounded-lg bg-blue-700 font-semibold transition duration-200"><i data-lucide="Stethoscope" class="w-5 h-5 mr-3"></i> Find Doctors</a>
+                <a href="my_appointments.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="CalendarCheck" class="w-5 h-5 mr-3"></i> My Appointments</a>
+                <a href="my_reports.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="FileText" class="w-5 h-5 mr-3"></i> My Reports</a>
+                <a href="patient_profile.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="User" class="w-5 h-5 mr-3"></i> Profile</a>
+            </nav>
+            <div class="mt-12 pt-6 border-t border-gray-700">
+                <a href="landing_page.html" onclick="alert('Logging out...')" class="flex items-center p-3 my-1 rounded-lg bg-red-600 hover:bg-red-700 transition duration-200"><i data-lucide="LogOut" class="w-5 h-5 mr-3"></i> Logout</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64 transition-all duration-300">
+            <!-- Header -->
+            <header class="bg-white shadow-md p-6 sticky top-0 z-10">
+                <h1 class="text-3xl font-bold text-gray-800">Doctor List</h1>
+                <p class="text-sm text-gray-500">Find the perfect specialist for your cardiac needs.</p>
+            </header>
+
+            <main class="p-6 md:p-10 bg-gray-50">
+                <div class="space-y-6">
+                    <!-- Search and Filter Bar -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg flex flex-col md:flex-row gap-4">
+                        <input type="text" placeholder="Search by Doctor Name or Specialization" class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <select class="p-3 border border-gray-300 rounded-lg">
+                            <option>Filter by Rating (4.5+)</option>
+                            <option>Filter by Fee (Low to High)</option>
+                            <option>Filter by Specialization</option>
+                        </select>
+                        <button class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Search</button>
+                    </div>
+
+                    <!-- Doctor List Grid -->
+                    <div id="doctor-list-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Dynamic Doctor Cards will be injected here -->
+                    </div>
+                    <div id="no-doctors-message" class="hidden text-center py-12 bg-white rounded-xl shadow-lg">
+                        <i data-lucide="Frown" class="w-10 h-10 text-gray-400 mx-auto mb-3"></i>
+                        <h4 class="text-xl font-semibold text-gray-700">No Approved Doctors Available</h4>
+                        <p class="text-gray-500">We are currently vetting applications. Please check back later or proceed with an appointment request if you have an urgent need.</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const MOCK_DOCTORS_INITIAL = [
+            { id: 'D-101', name: 'Dr. Elara Vance', specialization: 'Cardiologist', rating: 5.0, experience: 20, fee: 500, online: true, image: 'https://placehold.co/100x100/9c27b0/ffffff?text=EV', status: 'Approved' },
+            { id: 'D-102', name: 'Dr. John Carter', specialization: 'Electrophysiologist', rating: 4.6, experience: 5, fee: 200, online: false, image: 'https://placehold.co/100x100/28a745/ffffff?text=JC', status: 'Approved' },
+        ];
+
+        function loadApprovedDoctors() {
+            let allDoctorRecords = JSON.parse(localStorage.getItem('allDoctorRecords') || '[]');
+
+            // Initialize the global roster with mock data if completely empty
+            if (allDoctorRecords.length === 0) {
+                 allDoctorRecords = MOCK_DOCTORS_INITIAL;
+                 localStorage.setItem('allDoctorRecords', JSON.stringify(allDoctorRecords));
+            }
+            
+            // Filter the central roster for doctors who are explicitly 'Approved' or 'Active'
+            const approvedDoctors = allDoctorRecords.filter(doc => doc.status === 'Approved' || doc.status === 'Active');
+            
+            renderDoctorList(approvedDoctors);
+        }
+
+        function renderDoctorList(doctors) {
+            const grid = document.getElementById('doctor-list-grid');
+            const noMessage = document.getElementById('no-doctors-message');
+            grid.innerHTML = '';
+
+            if (doctors.length === 0) {
+                noMessage.classList.remove('hidden');
+            } else {
+                noMessage.classList.add('hidden');
+                doctors.forEach(doc => {
+                    // Ensure prefix for display
+                    const doctorName = doc.name.startsWith('Dr.') ? doc.name : 'Dr. ' + doc.name;
+                    
+                    // Simple online mock status check
+                    const onlineStatus = Math.random() > 0.3; 
+                    
+                    const card = document.createElement('div');
+                    card.className = `bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 flex flex-col items-center text-center border-t-4 ${onlineStatus ? 'border-green-500' : 'border-gray-300'}`;
+                    card.innerHTML = `
+                        <img src="https://placehold.co/100x100/4c7ff5/ffffff?text=${doctorName.substring(4, 6)}" alt="${doctorName}" class="w-24 h-24 rounded-full object-cover mb-4 ring-4 ring-offset-2 ${onlineStatus ? 'ring-green-500' : 'ring-gray-300'}">
+                        <h4 class="text-xl font-bold text-gray-800">${doctorName}</h4>
+                        <p class="text-blue-600 font-medium mb-2">${doc.specialization}</p>
+                        <div class="flex justify-center space-x-4 text-sm text-gray-600 mb-4">
+                            <span>${doc.rating || '4.5'} ⭐</span>
+                            <span>| ${doc.experience || '5'} Yrs Exp.</span>
+                            <span class="font-bold text-green-700">| $${doc.fee || '300'} Fee</span>
+                        </div>
+                        <a href="appointment_request.html?doctor=${encodeURIComponent(doctorName)}" class="w-full py-3 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 transition flex items-center justify-center space-x-2">
+                            <i data-lucide="CalendarPlus" class="w-5 h-5"></i>
+                            <span>Request Appointment</span>
+                        </a>
+                        <span class="mt-2 text-xs text-gray-500">${onlineStatus ? 'Currently Available' : 'Check Availability'}</span>
+                    `;
+                    grid.appendChild(card);
+                });
+            }
+             if (window.createIcons && window.icons) {
+                window.createIcons({ icons: window.icons });
+            }
+        }
+
+        window.onload = () => {
+            loadApprovedDoctors();
+            if (window.createIcons && window.icons) {
+                window.createIcons({ icons: window.icons });
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BP Check - CardioNova (B.8.3)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons -->
+    <script type="module">
+        import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide-esm@latest';
+        window.onload = () => createIcons({ icons });
+    </script>
+    <style>
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-gray-800 text-white fixed h-full p-6 shadow-2xl custom-scroll overflow-y-auto">
+            <h1 class="text-3xl font-extrabold mb-8 text-blue-400 border-b border-gray-700 pb-4">Patient Panel</h1>
+            <nav>
+                <a href="patient_dashboard.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="LayoutDashboard" class="w-5 h-5 mr-3"></i> Dashboard</a>
+                <a href="checkup_ecg.html" class="flex items-center p-3 my-1 rounded-lg bg-blue-700 font-semibold transition duration-200"><i data-lucide="HeartPulse" class="w-5 h-5 mr-3"></i> Health Checkups</a>
+                <a href="doctor_list.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="Stethoscope" class="w-5 h-5 mr-3"></i> Find Doctors</a>
+                <a href="my_appointments.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="CalendarCheck" class="w-5 h-5 mr-3"></i> My Appointments</a>
+                <a href="my_reports.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="FileText" class="w-5 h-5 mr-3"></i> My Reports</a>
+                <a href="patient_profile.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="User" class="w-5 h-5 mr-3"></i> Profile</a>
+            </nav>
+            <div class="mt-12 pt-6 border-t border-gray-700">
+                <a href="landing_page.html" class="flex items-center p-3 my-1 rounded-lg bg-red-600 hover:bg-red-700 transition duration-200"><i data-lucide="LogOut" class="w-5 h-5 mr-3"></i> Logout</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64 transition-all duration-300">
+            <!-- Header -->
+            <header class="bg-white shadow-md p-6 sticky top-0 z-10">
+                <h1 class="text-3xl font-bold text-gray-800">BP Check</h1>
+                <p class="text-sm text-gray-500">Log your systolic and diastolic pressure readings.</p>
+            </header>
+
+            <main class="p-6 md:p-10 bg-gray-50">
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 p-8 bg-white rounded-xl shadow-lg">
+                        <h3 class="text-2xl font-bold mb-6 text-blue-600">Blood Pressure Reading</h3>
+                        
+                        <!-- Metric Display -->
+                        <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg flex items-center justify-between mb-8">
+                            <span class="font-medium text-gray-700">Latest Reading:</span>
+                            <span class="text-3xl font-extrabold text-blue-600">122 / 81 mmHg</span>
+                        </div>
+
+                        <!-- Data Input/Mock Sensor Area -->
+                        <div class="space-y-4 mb-8">
+                            <label class="block text-lg font-medium text-gray-700">Enter BP Metrics</label>
+                            <div class="flex items-center space-x-4">
+                                <input type="number" placeholder="Systolic (e.g., 120)" class="w-1/3 p-3 border border-gray-300 rounded-lg">
+                                <span class="text-xl font-bold text-gray-500">/</span>
+                                <input type="number" placeholder="Diastolic (e.g., 80)" class="w-1/3 p-3 border border-gray-300 rounded-lg">
+                                <button onclick="alert('BP recorded successfully!')" class="px-6 py-3 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 transition">Record Reading</button>
+                            </div>
+                        </div>
+
+                        <!-- Historical Chart Placeholder -->
+                        <div class="bg-gray-100 p-6 rounded-xl h-96 flex items-center justify-center border border-gray-200">
+                            <p class="text-gray-500 text-lg font-medium">Placeholder for Blood Pressure Trend Chart (Systolic vs Diastolic)</p>
+                        </div>
+
+                        <div class="mt-8 flex justify-end space-x-4">
+                            <!-- Link to AI Analysis (B.8.7) -->
+                            <a href="checkup_ai_analysis.html" class="px-6 py-3 bg-green-500 text-white font-semibold rounded-lg hover:bg-green-600 transition flex items-center">
+                                <i data-lucide="Brain" class="w-5 h-5 inline-block mr-2"></i> View AI Health Analysis Result
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Previous Readings Summary -->
+                    <div class="p-6 bg-white rounded-xl shadow-lg border-l-4 border-blue-300">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-700">Recent BP History</h3>
+                        <ul class="space-y-3 custom-scroll max-h-96 overflow-y-auto pr-2">
+                            <li class="p-3 bg-gray-50 rounded-lg flex justify-between items-center text-sm"><span>Nov 24, 2025 (AM)</span><span class="font-bold text-gray-700">122/81</span></li>
+                            <li class="p-3 bg-gray-50 rounded-lg flex justify-between items-center text-sm"><span>Nov 23, 2025 (PM)</span><span class="font-bold text-red-700">135/90 (Elevated)</span></li>
+                            <li class="p-3 bg-gray-50 rounded-lg flex justify-between items-center text-sm"><span>Nov 23, 2025 (AM)</span><span class="font-bold text-gray-700">120/80</span></li>
+                            <li class="p-3 bg-gray-50 rounded-lg flex justify-between items-center text-sm"><span>Nov 22, 2025 (PM)</span><span class="font-bold text-gray-700">118/78</span></li>
+                            <li class="p-3 bg-gray-50 rounded-lg flex justify-between items-center text-sm"><span>Nov 21, 2025 (AM)</span><span class="font-bold text-gray-700">124/82</span></li>
+                        </ul>
+                        <a href="my_reports.html" class="mt-4 block text-blue-500 hover:text-blue-700 text-sm">View full timeline in My Reports &rarr;</a>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

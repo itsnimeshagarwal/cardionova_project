@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detailed Health Report - CardioNova</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons and expose them globally (FIXED for ReferenceError) -->
+    <script type="module">
+        import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide-esm@latest';
+        window.createIcons = createIcons;
+        window.icons = icons;
+    </script>
+    <style>
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .report-section-content { display: none; }
+        .report-section-content.active { display: block; }
+        .tab-btn.active { border-color: #007bff; color: #007bff; font-weight: 600; }
+        .tab-btn { transition: all 0.2s; }
+
+        /* Style for ECG Simulation */
+        .ecg-chart {
+            background-color: #fff;
+            background-image: linear-gradient(to right, #fdd 1px, transparent 1px),
+                              linear-gradient(to bottom, #fdd 1px, transparent 1px);
+            background-size: 10px 10px;
+            border: 1px solid #ccc;
+            height: 200px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar (Patient Panel) -->
+        <div class="w-64 bg-gray-800 text-white fixed h-full p-6 shadow-2xl custom-scroll overflow-y-auto">
+            <h1 class="text-3xl font-extrabold mb-8 text-blue-400 border-b border-gray-700 pb-4">Patient Panel</h1>
+            <nav>
+                <a href="patient_dashboard.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="LayoutDashboard" class="w-5 h-5 mr-3"></i> Dashboard</a>
+                <a href="checkup_ecg.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="HeartPulse" class="w-5 h-5 mr-3"></i> Health Checkups</a>
+                <a href="doctor_list.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="Stethoscope" class="w-5 h-5 mr-3"></i> Find Doctors</a>
+                <a href="my_appointments.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="CalendarCheck" class="w-5 h-5 mr-3"></i> My Appointments</a>
+                <a href="my_reports.html" class="flex items-center p-3 my-1 rounded-lg bg-blue-700 font-semibold transition duration-200"><i data-lucide="FileText" class="w-5 h-5 mr-3"></i> My Reports</a>
+                <a href="patient_profile.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="User" class="w-5 h-5 mr-3"></i> Profile</a>
+            </nav>
+            <div class="mt-12 pt-6 border-t border-gray-700">
+                <a href="landing_page.html" onclick="alert('Logging out...')" class="flex items-center p-3 my-1 rounded-lg bg-red-600 hover:bg-red-700 transition duration-200"><i data-lucide="LogOut" class="w-5 h-5 mr-3"></i> Logout</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64 transition-all duration-300">
+            <!-- Header -->
+            <header class="bg-white shadow-md p-6 sticky top-0 z-10">
+                <h1 class="text-3xl font-bold text-gray-800">Comprehensive Report: Nov 24, 2025</h1>
+                <p class="text-sm text-gray-500">World-class digital report with full historical data and interpretation (B.12.1).</p>
+            </header>
+
+            <main class="p-6 md:p-10 bg-gray-50">
+                <div class="p-8 bg-white rounded-xl shadow-lg">
+                    
+                    <!-- Report Header -->
+                    <div class="flex justify-between items-center border-b pb-4 mb-6">
+                        <h2 class="text-xl font-bold text-blue-600">Patient: Jane Doe (P-1001)</h2>
+                        <button onclick="alert('Generating PDF for printing...')" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition flex items-center">
+                            <i data-lucide="Printer" class="w-5 h-5 mr-2"></i> Print/Download
+                        </button>
+                    </div>
+
+                    <!-- Tab Navigation for Sections -->
+                    <div class="flex border-b border-gray-200 mb-6 space-x-2">
+                        <button id="tab-summary" class="tab-btn px-4 py-2 text-lg border-b-2 active border-blue-600 text-blue-600" onclick="showReportSection('summary')">Summary & AI Insights</button>
+                        <button id="tab-ecg" class="tab-btn px-4 py-2 text-lg border-b-2 border-transparent text-gray-500 hover:text-blue-500" onclick="showReportSection('ecg')">ECG Detailed Analysis</button>
+                        <button id="tab-vitals" class="tab-btn px-4 py-2 text-lg border-b-2 border-transparent text-gray-500 hover:text-blue-500" onclick="showReportSection('vitals')">Vitals & Trends</button>
+                        <button id="tab-doctor" class="tab-btn px-4 py-2 text-lg border-b-2 border-transparent text-gray-500 hover:text-blue-500" onclick="showReportSection('doctor')">Doctor's Review</button>
+                    </div>
+
+                    <!-- 1. Summary & AI Insights (Default Active) -->
+                    <div id="content-summary" class="report-section-content active">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-green-50 p-6 rounded-xl border border-green-200">
+                                <h3 class="font-bold text-xl text-green-700 mb-3 flex items-center"><i data-lucide="CheckCircle" class="w-5 h-5 mr-2"></i> Interpretation</h3>
+                                <p class="text-gray-700">The overall health profile is **Stable**. All major cardiac indicators remain within the optimal zone. The system detected a low Heart Rate Variability (HRV) reading on Nov 22nd, but subsequent readings normalized, suggesting mild transient stress, not a persistent cardiac issue.</p>
+                            </div>
+                            <div class="bg-blue-50 p-6 rounded-xl border border-blue-200">
+                                <h3 class="font-bold text-xl text-blue-700 mb-3 flex items-center"><i data-lucide="Users" class="w-5 h-5 mr-2"></i> Recommended Follow-up</h3>
+                                <ul class="list-disc list-inside text-gray-700 space-y-1 ml-4">
+                                    <li>Routine follow-up in 6 months.</li>
+                                    <li>Monitor evening resting HR for fluctuations.</li>
+                                    <li>Maintain current medication schedule (if applicable).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. ECG Detailed Analysis -->
+                    <div id="content-ecg" class="report-section-content">
+                        <h3 class="text-xl font-bold text-blue-600 mb-4 flex items-center"><i data-lucide="MonitorHeart" class="w-5 h-5 mr-2"></i> ECG Waveform & Intervals</h3>
+                        
+                        <!-- ECG Chart Simulation (SVG) -->
+                        <div class="ecg-chart w-full mb-4 rounded-lg">
+                            <svg viewBox="0 0 500 100" preserveAspectRatio="none" class="w-full h-full">
+                                <!-- Baseline -->
+                                <line x1="0" y1="50" x2="500" y2="50" stroke="#CC0000" stroke-width="0.5"/>
+                                <!-- QRS Spike 1 -->
+                                <polyline points="10,50 60,50 70,75 80,25 90,75 100,50 150,50" 
+                                           fill="none" stroke="#E30A29" stroke-width="2.5" stroke-linejoin="round" />
+                                <!-- QRS Spike 2 -->
+                                <polyline points="160,50 210,50 220,75 230,25 240,75 250,50 300,50" 
+                                           fill="none" stroke="#E30A29" stroke-width="2.5" stroke-linejoin="round" />
+                                <!-- QRS Spike 3 -->
+                                <polyline points="310,50 360,50 370,75 380,25 390,75 400,50 450,50" 
+                                           fill="none" stroke="#E30A29" stroke-width="2.5" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <p class="text-xs text-red-500 mt-2 text-center">Simulated Lead II ECG Trace. Stable Sinus Rhythm Detected.</p>
+
+                        <div class="grid md:grid-cols-4 gap-4 text-sm text-center mt-6">
+                            <div class="p-3 border rounded-lg bg-white shadow-sm">**PR Interval:** 180 ms (Normal)</div>
+                            <div class="p-3 border rounded-lg bg-white shadow-sm">**QRS Duration:** 95 ms (Normal)</div>
+                            <div class="p-3 border rounded-lg bg-white shadow-sm">**QTc:** 420 ms (Normal)</div>
+                            <div class="p-3 border rounded-lg bg-white shadow-sm">**Rhythm:** Sinus (72 BPM)</div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Vitals & Trends -->
+                    <div id="content-vitals" class="report-section-content">
+                        <h3 class="text-xl font-bold text-blue-600 mb-4 flex items-center"><i data-lucide="Activity" class="w-5 h-5 mr-2"></i> Vitals Trend Analysis (Last 30 Days)</h3>
+                        
+                        <!-- Vitals Trend Simulation (CSS/HTML) -->
+                        <div class="bg-gray-100 p-6 rounded-xl flex flex-col justify-around border border-gray-200 mb-4 space-y-6">
+                            
+                            <div class="space-y-2">
+                                <div class="flex justify-between font-semibold text-sm">
+                                    <span>Blood Pressure Avg: 122/81 mmHg</span>
+                                    <span class="text-green-600">Stable</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-4 shadow-inner">
+                                    <div class="bg-blue-500 h-4 rounded-full" style="width: 75%;"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <div class="flex justify-between font-semibold text-sm">
+                                    <span>Heart Rate Variability (HRV) Score: 55 ms</span>
+                                    <span class="text-yellow-600">Moderate Dip</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-4 shadow-inner">
+                                    <div class="bg-yellow-500 h-4 rounded-full" style="width: 60%;"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <div class="flex justify-between font-semibold text-sm">
+                                    <span>SpO₂ Average: 96.5%</span>
+                                    <span class="text-green-600">Optimal</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-4 shadow-inner">
+                                    <div class="bg-green-500 h-4 rounded-full" style="width: 90%;"></div>
+                                </div>
+                            </div>
+
+                        </div>
+                        
+                        <div class="overflow-x-auto mt-6">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">BP (mmHg)</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">HR (BPM)</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SpO₂ (%)</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Temp (°C)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200 text-sm">
+                                    <tr><td class="px-6 py-4">Nov 24</td><td>122/81</td><td>72</td><td>97</td><td>36.5</td></tr>
+                                    <tr class="bg-red-50"><td class="px-6 py-4">Nov 23</td><td class="text-red-600">135/90</td><td>95</td><td class="text-red-600">89 (Alert)</td><td>37.9 (Alert)</td></tr>
+                                    <tr><td class="px-6 py-4">Nov 22</td><td>120/80</td><td>68</td><td>96</td><td>36.8</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 4. Doctor's Review -->
+                    <div id="content-doctor" class="report-section-content">
+                        <div class="p-6 bg-yellow-50 rounded-xl border border-yellow-300">
+                            <h3 class="font-bold text-xl text-yellow-700 mb-3 flex items-center"><i data-lucide="UserCog" class="w-5 h-5 mr-2"></i> Review Notes (Dr. Anya Sharma)</h3>
+                            <p class="text-gray-700 italic border-l-4 border-yellow-400 pl-4 py-2">
+                                "Reviewed November data. Stable cardiac profile overall. The isolated SpO₂ drop and fever spike on Nov 23rd should be monitored, but appear resolved. Follow up with routine checkup in 6 months unless new symptoms arise. Advise patient to track stress levels consciously."
+                            </p>
+                            <p class="mt-4 text-sm font-semibold text-gray-600">Date of Review: Nov 25, 2025</p>
+                            <a href="doctor_list.html" class="text-blue-500 hover:text-blue-700 text-sm mt-2 block">Request Follow-up Appointment &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                    // Simple Tab Switching Logic
+                    function showReportSection(sectionId) {
+                        // Reset all tabs and content
+                        document.querySelectorAll('.report-section-content').forEach(el => el.classList.remove('active'));
+                        document.querySelectorAll('.tab-btn').forEach(btn => {
+                            btn.classList.remove('active', 'text-blue-600', 'border-blue-600');
+                            btn.classList.add('border-transparent', 'text-gray-500', 'hover:text-blue-500');
+                        });
+
+                        // Activate selected tab and content
+                        document.getElementById('content-' + sectionId).classList.add('active');
+                        const activeTab = document.getElementById('tab-' + sectionId);
+                        activeTab.classList.add('active', 'text-blue-600', 'border-blue-600');
+                        activeTab.classList.remove('border-transparent', 'text-gray-500', 'hover:text-blue-500');
+                        
+                        // Re-render icons for the newly visible section
+                        if (window.createIcons && window.icons) {
+                             window.createIcons({ icons: window.icons });
+                        }
+                    }
+
+                    window.onload = () => {
+                         // Ensure icons are loaded and summary is active on page load
+                        if (window.createIcons && window.icons) {
+                            window.createIcons({ icons: window.icons });
+                        }
+                        showReportSection('summary');
+                    };
+                </script>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

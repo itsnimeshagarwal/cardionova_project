@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - CardioNova (B.7)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons and expose globally -->
+    <script type="module">
+        import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide-esm@latest';
+        window.createIcons = createIcons;
+        window.icons = icons;
+    </script>
+    <style>
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-gray-800 text-white fixed h-full p-6 shadow-2xl custom-scroll overflow-y-auto">
+            <h1 class="text-3xl font-extrabold mb-8 text-blue-400 border-b border-gray-700 pb-4">Patient Panel</h1>
+            <nav>
+                <a href="patient_dashboard.html" class="flex items-center p-3 my-1 rounded-lg bg-blue-700 font-semibold transition duration-200"><i data-lucide="LayoutDashboard" class="w-5 h-5 mr-3"></i> Dashboard</a>
+                <!-- Health Checkups link to the first checkup page (B.8.1) -->
+                <a href="checkup_ecg.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="HeartPulse" class="w-5 h-5 mr-3"></i> Health Checkups</a>
+                <a href="doctor_list.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="Stethoscope" class="w-5 h-5 mr-3"></i> Find Doctors</a>
+                <a href="my_appointments.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="CalendarCheck" class="w-5 h-5 mr-3"></i> My Appointments</a>
+                <a href="my_reports.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="FileText" class="w-5 h-5 mr-3"></i> My Reports</a>
+                <a href="patient_profile.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="User" class="w-5 h-5 mr-3"></i> Profile</a>
+            </nav>
+            <div class="mt-12 pt-6 border-t border-gray-700">
+                <a href="landing_page.html" onclick="alert('Logging out...')" class="flex items-center p-3 my-1 rounded-lg bg-red-600 hover:bg-red-700 transition duration-200"><i data-lucide="LogOut" class="w-5 h-5 mr-3"></i> Logout</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64 transition-all duration-300">
+            <!-- Header -->
+            <header class="bg-white shadow-md p-6 sticky top-0 z-10">
+                <h1 class="text-3xl font-bold text-gray-800">Patient Dashboard</h1>
+                <p class="text-sm text-gray-500">Overview of your health and appointments</p>
+            </header>
+
+            <main class="p-6 md:p-10 bg-gray-50">
+                <!-- Welcome Card -->
+                <div class="bg-blue-600 p-8 rounded-xl shadow-lg text-white mb-8">
+                    <h2 class="text-3xl font-bold mb-1" id="welcome-name">Welcome back!</h2>
+                    <p class="text-blue-200">Your heart summary is stable. Last checkup was Nov 24, 2025.</p>
+                </div>
+
+                <!-- Quick Checkup Buttons (B.8) -->
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Quick Health Checks</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 mb-8">
+                    <!-- Links to B.8.x pages -->
+                    <a href="checkup_ecg.html" class="p-4 bg-white shadow-md rounded-xl hover:shadow-lg transition text-blue-600 border border-blue-100 hover:border-blue-400 text-center">
+                        <i data-lucide="MonitorHeart" class="w-7 h-7 mx-auto mb-1"></i><span class="text-sm font-medium">ECG Check</span>
+                    </a>
+                    <a href="checkup_heart_rate.html" class="p-4 bg-white shadow-md rounded-xl hover:shadow-lg transition text-blue-600 border border-blue-100 hover:border-blue-400 text-center">
+                        <i data-lucide="Activity" class="w-7 h-7 mx-auto mb-1"></i><span class="text-sm font-medium">Heart Rate</span>
+                    </a>
+                    <a href="checkup_bp.html" class="p-4 bg-white shadow-md rounded-xl hover:shadow-lg transition text-blue-600 border border-blue-100 hover:border-blue-400 text-center">
+                        <i data-lucide="Gauge" class="w-7 h-7 mx-auto mb-1"></i><span class="text-sm font-medium">BP Check</span>
+                    </a>
+                    <a href="checkup_oxygen.html" class="p-4 bg-white shadow-md rounded-xl hover:shadow-lg transition text-blue-600 border border-blue-100 hover:border-blue-400 text-center">
+                        <i data-lucide="AirVent" class="w-7 h-7 mx-auto mb-1"></i><span class="text-sm font-medium">Oxygen (SpO₂)</span>
+                    </a>
+                    <a href="checkup_temperature.html" class="p-4 bg-white shadow-md rounded-xl hover:shadow-lg transition text-blue-600 border border-blue-100 hover:border-blue-400 text-center">
+                        <i data-lucide="Thermometer" class="w-7 h-7 mx-auto mb-1"></i><span class="text-sm font-medium">Temperature</span>
+                    </a>
+                    <a href="checkup_stress.html" class="p-4 bg-white shadow-md rounded-xl hover:shadow-lg transition text-blue-600 border border-blue-100 hover:border-blue-400 text-center">
+                        <i data-lucide="Smile" class="w-7 h-7 mx-auto mb-1"></i><span class="text-sm font-medium">Stress Level</span>
+                    </a>
+                    <a href="checkup_ai_analysis.html" class="p-4 bg-green-500 shadow-md rounded-xl hover:shadow-lg transition text-white font-semibold text-center">
+                        <i data-lucide="Brain" class="w-7 h-7 mx-auto mb-1"></i><span class="text-sm">AI Analysis</span>
+                    </a>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Latest Reports (B.7) -->
+                    <div class="lg:col-span-2 p-6 bg-white rounded-xl shadow-lg">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-700 flex items-center"><i data-lucide="FileText" class="w-5 h-5 mr-2 text-blue-500"></i> Latest Reports</h3>
+                        <ul class="divide-y divide-gray-100">
+                            <li class="flex justify-between items-center py-3">
+                                <div><p class="font-medium">ECG Report - Nov 24, 2025</p><span class="text-xs text-gray-500">High Resolution Scan</span></div>
+                                <a href="my_reports.html" class="text-blue-500 hover:text-blue-700 font-medium">View Chart</a>
+                            </li>
+                            <li class="flex justify-between items-center py-3">
+                                <div><p class="font-medium">Vitals Summary - Nov 23, 2025</p><span class="text-xs text-gray-500">BP/HR/SpO₂ check</span></div>
+                                <button onclick="alert('Downloading PDF report...')" class="text-green-500 hover:text-green-700 font-medium">Download PDF</button>
+                            </li>
+                            <li class="flex justify-between items-center py-3">
+                                <div><p class="font-medium">AI Risk Assessment - Nov 20, 2025</p><span class="text-xs text-gray-500">Low Risk Detected</span></div>
+                                <a href="checkup_ai_analysis.html" class="text-blue-500 hover:text-blue-700 font-medium">View Analysis</a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Upcoming Appointment (B.7) -->
+                    <div class="p-6 bg-white rounded-xl shadow-lg border-l-4 border-yellow-500">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-700 flex items-center"><i data-lucide="CalendarCheck" class="w-5 h-5 mr-2 text-yellow-600"></i> Upcoming Appointment</h3>
+                        <div class="space-y-3">
+                            <p class="text-lg font-bold text-gray-800">Dr. Anya Sharma</p>
+                            <p class="text-sm text-gray-600">Specialization: Pediatric Cardiology</p>
+                            <p class="text-sm">
+                                <i data-lucide="Clock" class="w-4 h-4 inline-block mr-1 text-gray-500"></i>
+                                **Dec 5, 2025 at 11:00 AM**
+                            </p>
+                            <span class="inline-block px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full">Approved</span>
+                        </div>
+                        <a href="my_appointments.html" class="mt-4 w-full block text-center py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">Manage Appointment</a>
+                    </div>
+
+                    <!-- Suggested Doctors (B.7) -->
+                    <div class="lg:col-span-3 p-6 bg-white rounded-xl shadow-lg">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-700 flex items-center justify-between">
+                            <span><i data-lucide="Users" class="w-5 h-5 mr-2 text-purple-500"></i> Suggested Doctors</span>
+                            <a href="doctor_list.html" class="text-sm text-purple-500 hover:text-purple-700 font-medium">View All &rarr;</a>
+                        </h3>
+                        <div class="grid md:grid-cols-4 gap-4">
+                            <!-- Mock Doctor 1 -->
+                            <div class="p-4 border border-gray-100 rounded-lg text-center hover:bg-gray-50 transition">
+                                <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-2"><i data-lucide="Stethoscope" class="w-6 h-6"></i></div>
+                                <p class="font-semibold text-gray-800">Dr. Alex Chu</p>
+                                <p class="text-xs text-gray-500">Cardiologist</p>
+                                <p class="text-sm font-bold text-green-600 mt-1">4.9 ⭐</p>
+                                <a href="appointment_request.html" class="mt-2 text-xs text-blue-500 hover:text-blue-700">Request Appt.</a>
+                            </div>
+                            <!-- Mock Doctor 2 -->
+                            <div class="p-4 border border-gray-100 rounded-lg text-center hover:bg-gray-50 transition">
+                                <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-2"><i data-lucide="Stethoscope" class="w-6 h-6"></i></div>
+                                <p class="font-semibold text-gray-800">Dr. Ben Carter</p>
+                                <p class="text-xs text-gray-500">Electrophysiologist</p>
+                                <p class="text-sm font-bold text-green-600 mt-1">4.6 ⭐</p>
+                                <a href="appointment_request.html" class="mt-2 text-xs text-blue-500 hover:text-blue-700">Request Appt.</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        // Set welcome message dynamically
+        const patientName = localStorage.getItem('userName') || 'Patient User';
+        document.addEventListener('DOMContentLoaded', () => {
+            const welcomeElement = document.getElementById('welcome-name');
+            if (welcomeElement) {
+                welcomeElement.innerText = 'Welcome back, ' + patientName + '!';
+            }
+        });
+
+        // Ensure icons are rendered on load
+        window.onload = () => {
+            if (window.createIcons && window.icons) {
+                window.createIcons({ icons: window.icons });
+            }
+        };
+    </script>
+</body>
+</html>

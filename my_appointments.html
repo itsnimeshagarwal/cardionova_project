@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments - CardioNova (B.11)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons and expose globally (FIXED) -->
+    <script type="module">
+        import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide-esm@latest';
+        window.createIcons = createIcons;
+        window.icons = icons;
+    </script>
+    <style>
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .tab-btn.active { border-color: #007bff; color: #007bff; font-weight: 600; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-gray-800 text-white fixed h-full p-6 shadow-2xl custom-scroll overflow-y-auto">
+            <h1 class="text-3xl font-extrabold mb-8 text-blue-400 border-b border-gray-700 pb-4">Patient Panel</h1>
+            <nav>
+                <a href="patient_dashboard.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="LayoutDashboard" class="w-5 h-5 mr-3"></i> Dashboard</a>
+                <a href="checkup_ecg.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="HeartPulse" class="w-5 h-5 mr-3"></i> Health Checkups</a>
+                <a href="doctor_list.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="Stethoscope" class="w-5 h-5 mr-3"></i> Find Doctors</a>
+                <a href="my_appointments.html" class="flex items-center p-3 my-1 rounded-lg bg-blue-700 font-semibold transition duration-200"><i data-lucide="CalendarCheck" class="w-5 h-5 mr-3"></i> My Appointments</a>
+                <a href="my_reports.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="FileText" class="w-5 h-5 mr-3"></i> My Reports</a>
+                <a href="patient_profile.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-blue-600"><i data-lucide="User" class="w-5 h-5 mr-3"></i> Profile</a>
+            </nav>
+            <div class="mt-12 pt-6 border-t border-gray-700">
+                <a href="landing_page.html" onclick="alert('Logging out...')" class="flex items-center p-3 my-1 rounded-lg bg-red-600 hover:bg-red-700 transition duration-200"><i data-lucide="LogOut" class="w-5 h-5 mr-3"></i> Logout</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64 transition-all duration-300">
+            <!-- Header -->
+            <header class="bg-white shadow-md p-6 sticky top-0 z-10">
+                <h1 class="text-3xl font-bold text-gray-800">My Appointments</h1>
+                <p class="text-sm text-gray-500">View, manage, and track all your scheduled visits (B.11).</p>
+            </header>
+
+            <main class="p-6 md:p-10 bg-gray-50">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <!-- Tab Navigation -->
+                    <div class="flex border-b border-gray-200 mb-6">
+                        <button id="tab-pending" class="tab-btn px-4 py-2 text-lg border-b-2 transition duration-300" onclick="showAppointments('Pending')">
+                            Pending (<span id="count-pending">0</span>)
+                        </button>
+                        <button id="tab-approved" class="tab-btn px-4 py-2 text-lg border-b-2 transition duration-300" onclick="showAppointments('Approved')">
+                            Approved (<span id="count-approved">0</span>)
+                        </button>
+                        <button id="tab-completed" class="tab-btn px-4 py-2 text-lg border-b-2 transition duration-300" onclick="showAppointments('Completed')">
+                            Completed (<span id="count-completed">0</span>)
+                        </button>
+                        <a href="appointment_request.html" class="ml-auto flex items-center px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">
+                            <i data-lucide="CalendarPlus" class="w-5 h-5 mr-2"></i> New Request
+                        </a>
+                    </div>
+
+                    <div id="appointment-list-container" class="space-y-4">
+                        <!-- Dynamic appointment lists will be injected here -->
+                    </div>
+                    
+                </div>
+
+                <script>
+                    let myAppointments = [];
+                    let patientEmail = '';
+
+                    function loadAppointments() {
+                        const patientProfile = JSON.parse(localStorage.getItem('patientProfile') || 'null');
+                        if (!patientProfile) {
+                            myAppointments = [];
+                            patientEmail = '';
+                            return;
+                        }
+                        
+                        patientEmail = patientProfile.email;
+                        const allAppointments = JSON.parse(localStorage.getItem('allAppointments') || '[]');
+                        
+                        // Filter appointments matching the current logged-in patient's email
+                        myAppointments = allAppointments.filter(appt => appt.patientEmail === patientEmail);
+                        
+                        updateCountsAndRender('Pending');
+                    }
+                    
+                    function updateCountsAndRender(initialStatus) {
+                        const statuses = ['Pending', 'Approved', 'Completed'];
+                        const containers = {};
+                        const counts = {};
+
+                        statuses.forEach(status => {
+                            counts[status] = myAppointments.filter(a => a.status === status).length;
+                            document.getElementById(`count-${status.toLowerCase()}`).textContent = counts[status];
+                            containers[status] = [];
+                        });
+                        
+                        myAppointments.forEach(a => {
+                            const joinButton = a.type === 'Video Call' && a.status === 'Approved' 
+                                ? `<a href="${a.location}" target="_blank" class="text-blue-500 hover:text-blue-700 font-medium px-3 py-1 bg-blue-50 rounded-lg">Join Meeting</a>` 
+                                : a.status === 'Pending'
+                                ? `<button onclick="handleCancellation('${a.id}')" class="text-red-500 hover:text-red-700 font-medium px-3 py-1 bg-red-50 rounded-lg">Cancel Request</button>`
+                                : `<button class="text-gray-500 font-medium px-3 py-1 bg-gray-50 rounded-lg">Review Notes</button>`;
+                            
+                            const statusClass = a.status === 'Approved' ? 'border-green-500 bg-green-50' : a.status === 'Pending' ? 'border-yellow-500 bg-yellow-50' : 'border-gray-300 bg-gray-50';
+                            const statusPill = a.status === 'Approved' ? 'bg-green-100 text-green-700' : a.status === 'Pending' ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-700';
+
+                            containers[a.status].push(`
+                                <div class="p-4 rounded-xl shadow-md border-l-4 ${statusClass} mb-4">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <p class="text-lg font-bold text-gray-800">${a.doctor}</p>
+                                            <p class="text-sm text-gray-500">Reason: ${a.reason}</p>
+                                        </div>
+                                        <span class="px-3 py-1 text-xs font-semibold rounded-full ${statusPill}">${a.status}</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-sm text-gray-600 border-t pt-2 mt-2">
+                                        <span><i data-lucide="Calendar" class="w-4 h-4 inline-block mr-1"></i> ${a.date} at ${a.time}</span>
+                                        <span><i data-lucide="${a.type === 'Video Call' ? 'Video' : 'MapPin'}" class="w-4 h-4 inline-block mr-1"></i> ${a.type}</span>
+                                        ${joinButton}
+                                    </div>
+                                </div>
+                            `);
+                        });
+                        
+                        const container = document.getElementById('appointment-list-container');
+                        container.innerHTML = statuses.map(status => `
+                            <div id="content-${status}" class="tab-content hidden space-y-4">
+                                ${containers[status].length > 0 ? containers[status].join('') : `<div class="text-center p-8 text-gray-500">No ${status} appointments found.</div>`}
+                            </div>
+                        `).join('');
+
+                        showAppointments(initialStatus);
+                    }
+
+                    function handleCancellation(id) {
+                        if (confirm('Are you sure you want to cancel this appointment request?')) {
+                            let appointments = JSON.parse(localStorage.getItem('allAppointments') || '[]');
+                            const index = appointments.findIndex(a => a.id === id);
+                            
+                            if (index > -1) {
+                                // Simulate removal
+                                appointments.splice(index, 1);
+                                localStorage.setItem('allAppointments', JSON.stringify(appointments));
+                                alert('Appointment request successfully canceled.');
+                                loadAppointments(); // Re-render the list
+                            }
+                        }
+                    }
+
+                    function showAppointments(status) {
+                        // Reset all tabs and content
+                        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+                        document.querySelectorAll('.tab-btn').forEach(btn => {
+                            btn.classList.remove('active', 'border-blue-600', 'text-blue-600');
+                            btn.classList.add('border-transparent', 'text-gray-500', 'hover:text-blue-500');
+                        });
+
+                        // Show selected content and activate selected tab
+                        document.getElementById('content-' + status).classList.remove('hidden');
+                        document.getElementById('tab-' + status.toLowerCase()).classList.add('active', 'border-blue-600', 'text-blue-600');
+                        
+                        // Re-render icons
+                        if (window.createIcons && window.icons) {
+                            window.createIcons({ icons: window.icons });
+                        }
+                    }
+                    
+                    window.onload = () => {
+                        loadAppointments();
+                        if (window.createIcons && window.icons) {
+                            window.createIcons({ icons: window.icons });
+                        }
+                    };
+                </script>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

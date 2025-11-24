@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Application - CardioNova</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons and expose globally -->
+    <script type="module">
+        import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide-esm@latest';
+        window.createIcons = createIcons;
+        window.icons = icons;
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-green-50 to-teal-200">
+
+    <div class="w-full max-w-4xl bg-white p-8 md:p-10 rounded-xl shadow-2xl border-t-4 border-green-600">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold text-gray-800 mb-1">CardioNova</h1>
+            <h2 class="text-xl font-semibold text-green-600 flex items-center justify-center">
+                <i data-lucide="Stethoscope" class="w-6 h-6 mr-2"></i> Doctor Application (A.6)
+            </h2>
+        </div>
+        
+        <form id="doctor-signup-form" onsubmit="handleDoctorSignup(event)">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Full Name -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" id="d_name" placeholder="Dr. John Smith" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition" required>
+                </div>
+                <!-- Specialization, Experience -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Specialization</label>
+                    <input type="text" id="d_specialization" placeholder="e.g., Cardiologist" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Experience (Years)</label>
+                    <input type="number" id="d_experience" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition" required>
+                </div>
+                <!-- Clinic/Hospital Name -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Clinic/Hospital Name</label>
+                    <input type="text" id="d_clinic" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition" required>
+                </div>
+                <!-- License Number -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">License Number</label>
+                    <input type="text" id="d_license" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition" required>
+                </div>
+                <!-- Email, Phone -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="d_email" placeholder="example@clinic.com" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                    <input type="tel" id="d_phone" placeholder="(555) 555-1234" pattern="[0-9]{10}" maxlength="10" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition" required>
+                    <p class="text-xs text-gray-500 mt-1">10-digit mobile number required.</p>
+                </div>
+                <!-- Address -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                    <textarea rows="2" id="d_address" placeholder="Clinic Address" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition" required></textarea>
+                </div>
+                <!-- Certificate & Password -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Upload Certificate (Optional)</label>
+                    <input type="file" id="d_certificate" class="w-full p-3 border border-gray-300 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="d_password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition" required>
+                </div>
+            </div>
+            <button type="submit" class="mt-8 w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition shadow-md">
+                <i data-lucide="UserPlus" class="w-5 h-5 inline-block mr-2"></i> Submit for Approval
+            </button>
+        </form>
+        <div class="mt-6 text-center text-sm text-gray-600">
+            <p>Already registered? <a href="doctor_login.html" class="text-green-600 hover:text-green-800 font-medium transition">Login Here</a></p>
+        </div>
+    </div>
+
+    <script>
+        function handleDoctorSignup(event) {
+            event.preventDefault();
+            const email = document.getElementById('d_email').value.toLowerCase();
+            const phone = document.getElementById('d_phone').value;
+            const name = document.getElementById('d_name').value;
+
+            // --- Uniqueness Check: Check against all registered records (patients + doctors) ---
+            const allPatientRecords = JSON.parse(localStorage.getItem('allPatientRecords') || '[]');
+            const allDoctorRecords = JSON.parse(localStorage.getItem('allDoctorRecords') || '[]');
+            
+            const isEmailUsed = [...allPatientRecords, ...allDoctorRecords].some(user => user.email === email);
+            const isPhoneUsed = [...allPatientRecords, ...allDoctorRecords].some(user => user.phone === phone);
+
+            if (isEmailUsed || isPhoneUsed) {
+                alert('Application Failed: This email or mobile number is already registered in the system. Please log in.');
+                return;
+            }
+
+            // --- STATE PERSISTENCE (Saving Pending Application) ---
+            const profileData = {
+                id: `D-${Date.now()}`, // Unique ID for Admin tracking
+                name: name,
+                specialization: document.getElementById('d_specialization').value,
+                experience: document.getElementById('d_experience').value,
+                clinic: document.getElementById('d_clinic').value,
+                license: document.getElementById('d_license').value,
+                email: email,
+                phone: phone, 
+                password: document.getElementById('d_password').value, // Simulated unique password
+                status: 'Pending', // Requires Admin approval
+                date: new Date().toLocaleDateString()
+            };
+            
+            // 1. Save individual doctor profile data (for their login check)
+            localStorage.setItem('doctorProfile', JSON.stringify(profileData));
+
+            // 2. Add to the global Doctor Roster (D.22)
+            allDoctorRecords.push(profileData);
+            localStorage.setItem('allDoctorRecords', JSON.stringify(allDoctorRecords));
+
+            // 3. Add to the list of pending applications for the Admin panel (D.20)
+            let pendingList = JSON.parse(localStorage.getItem('pendingDoctorApplications') || '[]');
+            pendingList.push(profileData);
+            localStorage.setItem('pendingDoctorApplications', JSON.stringify(pendingList));
+            
+            alert('Application successful for ' + name + '! Your profile status is PENDING. You can log in once Admin approves.');
+            window.location.href = 'doctor_login.html';
+        }
+
+        // Ensure icons are rendered on load
+        window.onload = () => {
+            if (window.createIcons && window.icons) {
+                window.createIcons({ icons: window.icons });
+            }
+        };
+    </script>
+</body>
+</html>

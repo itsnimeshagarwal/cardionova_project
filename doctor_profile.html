@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Profile - CardioNova (C.18)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons -->
+    <script type="module">
+        import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide-esm@latest';
+        window.createIcons = createIcons;
+        window.icons = icons;
+    </script>
+    <style>
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar (Doctor Panel) -->
+        <div class="w-64 bg-gray-800 text-white fixed h-full p-6 shadow-2xl custom-scroll overflow-y-auto">
+            <h1 class="text-3xl font-extrabold mb-8 text-green-400 border-b border-gray-700 pb-4">Doctor Portal</h1>
+            <nav>
+                <a href="doctor_dashboard.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-green-600"><i data-lucide="LayoutDashboard" class="w-5 h-5 mr-3"></i> Dashboard</a>
+                <a href="doctor_appointment_requests.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-green-600"><i data-lucide="CalendarPlus" class="w-5 h-5 mr-3"></i> Appt. Requests</a>
+                <a href="doctor_patients_list.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-green-600"><i data-lucide="Users" class="w-5 h-5 mr-3"></i> My Patients</a>
+                <a href="doctor_profile.html" class="flex items-center p-3 my-1 rounded-lg bg-green-700 font-semibold transition duration-200"><i data-lucide="UserCog" class="w-5 h-5 mr-3"></i> Profile & Settings</a>
+            </nav>
+            <div class="mt-12 pt-6 border-t border-gray-700">
+                <a href="landing_page.html" onclick="alert('Logging out...')" class="flex items-center p-3 my-1 rounded-lg bg-red-600 hover:bg-red-700 transition duration-200"><i data-lucide="LogOut" class="w-5 h-5 mr-3"></i> Logout</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64 transition-all duration-300">
+            <!-- Header -->
+            <header class="bg-white shadow-md p-6 sticky top-0 z-10">
+                <h1 class="text-3xl font-bold text-gray-800">Doctor Profile</h1>
+                <p class="text-sm text-gray-500">Update your professional details and manage your working hours (C.18).</p>
+            </header>
+
+            <main class="p-6 md:p-10 bg-gray-50">
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Profile & Specialization Update -->
+                    <div class="lg:col-span-2 p-8 bg-white rounded-xl shadow-lg">
+                        <h3 class="text-2xl font-bold mb-6 text-green-600 flex items-center"><i data-lucide="ClipboardCheck" class="w-6 h-6 mr-2"></i> Credentials and Information</h3>
+                        <form onsubmit="handleDoctorProfileUpdate(event)">
+                            <div class="grid md:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                    <input type="text" id="d_name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Specialization</label>
+                                    <input type="text" id="d_specialization" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Clinic/Hospital</label>
+                                    <input type="text" id="d_clinic" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Experience (Years)</label>
+                                    <input type="number" id="d_experience" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500" required>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">License Number</label>
+                                    <input type="text" id="d_license" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500" required>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Upload/Update Certificate</label>
+                                    <input type="file" class="w-full p-3 border border-gray-300 rounded-lg">
+                                    <p class="text-xs text-gray-500 mt-1">Current file: certificate_vance_2025.pdf</p>
+                                </div>
+                            </div>
+                            <button type="submit" class="mt-8 px-6 py-3 bg-green-500 text-white font-semibold rounded-lg hover:bg-green-600 transition">
+                                <i data-lucide="Save" class="w-5 h-5 inline-block mr-2"></i> Save Profile Details
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Availability & Settings -->
+                    <div class="p-6 bg-white rounded-xl shadow-lg border-l-4 border-blue-500">
+                        <h3 class="text-xl font-bold mb-4 text-gray-700 flex items-center"><i data-lucide="Clock" class="w-5 h-5 mr-2 text-blue-600"></i> Manage Availability</h3>
+                        <form onsubmit="event.preventDefault(); alert('Availability updated!')">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Today's Status</label>
+                                    <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                        <option>Available</option>
+                                        <option>Busy (Emergency)</option>
+                                        <option>Out of Office</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Default Start Time</label>
+                                    <input type="time" value="09:00" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Default End Time</label>
+                                    <input type="time" value="17:00" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                            </div>
+                            <button type="submit" class="mt-6 w-full py-3 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 transition">
+                                Update Schedule
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        let doctorData = {};
+
+        function loadDoctorProfileData() {
+            const storedData = localStorage.getItem('doctorProfile');
+            if (storedData) {
+                doctorData = JSON.parse(storedData);
+            } else {
+                // Default data if none found
+                doctorData = {
+                    name: "Dr. Elara Vance", specialization: "Cardiologist", experience: 20, clinic: "Central Heart Institute", license: "MED1234567"
+                };
+            }
+
+            // Populate form fields
+            document.getElementById('d_name').value = doctorData.name || '';
+            document.getElementById('d_specialization').value = doctorData.specialization || '';
+            document.getElementById('d_experience').value = doctorData.experience || '';
+            document.getElementById('d_clinic').value = doctorData.clinic || '';
+            document.getElementById('d_license').value = doctorData.license || '';
+        }
+
+        function handleDoctorProfileUpdate(event) {
+            event.preventDefault();
+
+            // Update local object with new values
+            doctorData.name = document.getElementById('d_name').value;
+            doctorData.specialization = document.getElementById('d_specialization').value;
+            doctorData.experience = document.getElementById('d_experience').value;
+            doctorData.clinic = document.getElementById('d_clinic').value;
+            doctorData.license = document.getElementById('d_license').value;
+
+            // Save updated object and user name globally
+            localStorage.setItem('doctorProfile', JSON.stringify(doctorData));
+            localStorage.setItem('doctorName', doctorData.name);
+
+            alert('Profile updated successfully! Changes will be reflected on the dashboard.');
+        }
+
+        window.onload = () => {
+            loadDoctorProfileData(); // Load data when the page loads
+            if (window.createIcons && window.icons) {
+                window.createIcons({ icons: window.icons });
+            }
+        };
+    </script>
+</body>
+</html>

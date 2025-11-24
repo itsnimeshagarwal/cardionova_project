@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Patients - CardioNova (D.21)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons -->
+    <script type="module">
+        import { createIcons, icons } from 'https://cdn.jsdelivr.net/npm/lucide-esm@latest';
+        window.createIcons = createIcons;
+        window.icons = icons;
+    </script>
+    <style>
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar (Admin Panel) -->
+        <div class="w-64 bg-gray-800 text-white fixed h-full p-6 shadow-2xl custom-scroll overflow-y-auto">
+            <h1 class="text-3xl font-extrabold mb-8 text-yellow-400 border-b border-gray-700 pb-4">Admin Panel</h1>
+            <nav>
+                <a href="admin_dashboard.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-yellow-600"><i data-lucide="LayoutDashboard" class="w-5 h-5 mr-3"></i> Dashboard</a>
+                <a href="admin_doctor_approval.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-yellow-600"><i data-lucide="CheckCircle" class="w-5 h-5 mr-3"></i> Doctor Approval</a>
+                <a href="admin_manage_patients.html" class="flex items-center p-3 my-1 rounded-lg bg-yellow-700 font-semibold transition duration-200"><i data-lucide="UserX" class="w-5 h-5 mr-3"></i> Manage Patients</a>
+                <a href="admin_manage_doctors.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-yellow-600"><i data-lucide="Users" class="w-5 h-5 mr-3"></i> Manage Doctors</a>
+                <a href="admin_appointment_management.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-yellow-600"><i data-lucide="Calendar" class="w-5 h-5 mr-3"></i> Appt. Management</a>
+                <a href="admin_system_settings.html" class="flex items-center p-3 my-1 rounded-lg transition duration-200 hover:bg-yellow-600"><i data-lucide="Settings" class="w-5 h-5 mr-3"></i> System Settings</a>
+            </nav>
+            <div class="mt-12 pt-6 border-t border-gray-700">
+                <a href="landing_page.html" onclick="alert('Logging out...')" class="flex items-center p-3 my-1 rounded-lg bg-red-600 hover:bg-red-700 transition duration-200"><i data-lucide="LogOut" class="w-5 h-5 mr-3"></i> Logout</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64 transition-all duration-300">
+            <!-- Header -->
+            <header class="bg-white shadow-md p-6 sticky top-0 z-10">
+                <h1 class="text-3xl font-bold text-gray-800">Manage Patients</h1>
+                <p class="text-sm text-gray-500">View and manage access for all patient accounts (D.21).</p>
+            </header>
+
+            <main class="p-6 md:p-10 bg-gray-50">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-2xl font-bold mb-6 text-blue-600 flex items-center"><i data-lucide="ListChecks" class="w-6 h-6 mr-2"></i> Patient Accounts (<span id="patient-count">0</span> Total)</h3>
+                    <input type="text" placeholder="Search Patient by Name, ID or Email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 mb-6">
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID / Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patient-table-body" class="bg-white divide-y divide-gray-200">
+                                <!-- Dynamic patient data injected here -->
+                            </tbody>
+                        </table>
+                        <div id="no-patients-message" class="text-center py-8 text-gray-500 text-lg hidden">
+                            <i data-lucide="Frown" class="w-8 h-8 mx-auto mb-2"></i>
+                            <p>No registered patients found.</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const MOCK_PATIENTS = [
+             { id: 'P-1001', name: 'Jane Doe', email: 'jane@example.com', phone: '5551234567', status: 'Active' },
+             { id: 'P-1030', name: 'Tom Hardy', email: 'tom@example.com', phone: '5551234568', status: 'Blocked' },
+        ];
+
+        function loadPatients() {
+            let allPatientRecords = JSON.parse(localStorage.getItem('allPatientRecords') || '[]');
+            
+            if (allPatientRecords.length === 0) {
+                 allPatientRecords = MOCK_PATIENTS;
+                 localStorage.setItem('allPatientRecords', JSON.stringify(allPatientRecords));
+            }
+            
+            renderPatientTable(allPatientRecords);
+        }
+
+        function renderPatientTable(patients) {
+            const tbody = document.getElementById('patient-table-body');
+            const countElement = document.getElementById('patient-count');
+            const noMessage = document.getElementById('no-patients-message');
+            
+            tbody.innerHTML = '';
+            countElement.textContent = patients.length;
+
+            if (patients.length === 0) {
+                noMessage.classList.remove('hidden');
+                return;
+            } else {
+                noMessage.classList.add('hidden');
+            }
+
+            patients.forEach(p => {
+                const isActive = p.status === 'Active';
+                const statusClass = isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap"><p class="font-medium text-gray-900">${p.name}</p><p class="text-xs text-gray-500">${p.id || 'N/A'}</p></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${p.email}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${p.phone}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass}">
+                            ${p.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                        <button onclick="alert('Viewing Profile for ${p.name}')" class="text-blue-600 hover:text-blue-900">View Profile</button>
+                        <button onclick="handlePatientStatus('${p.id}', '${isActive ? 'Block' : 'Active'}')" class="${isActive ? 'text-red-600' : 'text-green-600'} hover:${isActive ? 'text-red-900' : 'text-green-900'}">${isActive ? 'Block' : 'Unblock'}</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            if (window.createIcons && window.icons) {
+                window.createIcons({ icons: window.icons });
+            }
+        }
+
+        function handlePatientStatus(id, action) {
+             let allPatientRecords = JSON.parse(localStorage.getItem('allPatientRecords') || '[]');
+             const index = allPatientRecords.findIndex(p => p.id === id);
+
+             if (index > -1) {
+                 allPatientRecords[index].status = action === 'Block' ? 'Blocked' : 'Active';
+                 localStorage.setItem('allPatientRecords', JSON.stringify(allPatientRecords));
+                 alert(`Patient ${allPatientRecords[index].name} status updated to ${allPatientRecords[index].status}.`);
+                 loadPatients(); // Re-render table
+             }
+        }
+
+        window.onload = () => {
+            loadPatients();
+            if (window.createIcons && window.icons) {
+                window.createIcons({ icons: window.icons });
+            }
+        };
+    </script>
+</body>
+</html>
